@@ -2,6 +2,8 @@
 from sqlalchemy.orm import Session
 from models import Event, Registration
 from schemas import EventCreate, EventUpdate, RegistrationCreate
+from datetime import date
+
 
 def create_event(db: Session, event: EventCreate):
     db_event = Event(**event.model_dump())
@@ -11,8 +13,24 @@ def create_event(db: Session, event: EventCreate):
     return db_event
 
 
-def get_events(db: Session):
-    return db.query(Event).all()
+
+def get_events(
+    db: Session,
+    skip: int = 0,
+    limit: int = 10,
+    title: str | None = None,
+    event_date: date | None = None
+):
+    query = db.query(Event)
+
+    if title:
+        query = query.filter(Event.title.ilike(f"%{title}%"))
+
+    if event_date:
+        query = query.filter(Event.date == event_date)
+
+    return query.offset(skip).limit(limit).all()
+
 
 
 def get_event(db: Session, event_id: int):
