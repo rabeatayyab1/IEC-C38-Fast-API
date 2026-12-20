@@ -1,11 +1,11 @@
 
-from fastapi import FastAPI, Depends, status
+from fastapi import FastAPI, Depends, status, HTTPException
 from sqlalchemy.orm import Session
 
 from db import engine, SessionLocal, Base
 from models import Event, Registration
 from schemas import EventCreate, EventResponse
-from services import create_event, get_events
+from services import create_event, get_events, get_event
 
 
 Base.metadata.create_all(bind=engine)
@@ -47,3 +47,22 @@ def read_all_events(
     db: Session = Depends(get_db)
 ):
     return get_events(db)
+
+
+@app.get(
+    "/events/{event_id}",
+    response_model=EventResponse
+)
+def read_event(
+    event_id: int,
+    db: Session = Depends(get_db)
+):
+    db_event = get_event(db, event_id)
+
+    if db_event is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Event not found"
+        )
+
+    return db_event
