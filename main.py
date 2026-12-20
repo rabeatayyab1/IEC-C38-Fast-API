@@ -4,8 +4,8 @@ from sqlalchemy.orm import Session
 
 from db import engine, SessionLocal, Base
 from models import Event, Registration
-from schemas import EventCreate, EventResponse
-from services import create_event, get_events, get_event
+from schemas import EventCreate, EventUpdate, EventResponse
+from services import create_event, get_events, get_event, update_event
 
 
 Base.metadata.create_all(bind=engine)
@@ -58,6 +58,28 @@ def read_event(
     db: Session = Depends(get_db)
 ):
     db_event = get_event(db, event_id)
+
+    if db_event is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Event not found"
+        )
+
+    return db_event
+
+
+
+
+@app.put(
+    "/events/{event_id}",
+    response_model=EventResponse
+)
+def update_existing_event(
+    event_id: int,
+    event: EventUpdate,
+    db: Session = Depends(get_db)
+):
+    db_event = update_event(db, event_id, event)
 
     if db_event is None:
         raise HTTPException(
