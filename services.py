@@ -1,8 +1,7 @@
 
 from sqlalchemy.orm import Session
-from models import Event
-from schemas import EventCreate, EventUpdate
-
+from models import Event, Registration
+from schemas import EventCreate, EventUpdate, RegistrationCreate
 
 def create_event(db: Session, event: EventCreate):
     db_event = Event(**event.model_dump())
@@ -43,3 +42,65 @@ def delete_event(db: Session, event_id: int):
     db.delete(db_event)
     db.commit()
     return db_event
+
+
+
+def create_registration(db: Session, event_id: int, registration: RegistrationCreate):
+    db_event = get_event(db, event_id)
+
+    if db_event is None:
+        return None
+
+    existing_registration = db.query(Registration).filter(
+        Registration.event_id == event_id,
+        Registration.employee_email == registration.employee_email
+    ).first()
+
+    if existing_registration:
+        return "duplicate"
+
+    total_registrations = db.query(Registration).filter(
+        Registration.event_id == event_id
+    ).count()
+
+    if total_registrations >= db_event.max_capacity:
+        return "full"
+
+    db_registration = Registration(
+        event_id=event_id,
+        employee_name=registration.employee_name,
+        employee_email=registration.employee_email
+    )
+
+    db.add(db_registration)
+    db.commit()
+    db.refresh(db_registration)
+
+    return db_registration
+
+
+
+def get_event_registrations(db: Session, event_id: int):
+    db_event = get_event(db, event_id)
+
+    if db_event is None:
+        return None
+
+    return db.query(Registration).filter(
+        Registration.event_id == event_id
+    ).all()
+
+
+
+def delete_registration(db: Session, registration_id: int):
+    db_registration = db.query(Registration).filter(
+        Registration.id == registration_id
+    ).first()
+
+    if db_registration is None:
+        return None
+
+    db.delete(db_registration)
+    db.commit()
+
+    return db_registration

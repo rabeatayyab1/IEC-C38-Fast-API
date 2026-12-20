@@ -1,7 +1,6 @@
 
 from datetime import date
-from pydantic import BaseModel, Field, ConfigDict
-
+from pydantic import BaseModel, Field, ConfigDict, EmailStr
 
 class EventCreate(BaseModel):
     title: str = Field(..., min_length=1)
@@ -30,6 +29,7 @@ class EventResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+
 class RegistrationCreate(BaseModel):
     employee_name: str = Field(..., min_length=1)
-    employee_email: str
+    employee_email: EmailStr
