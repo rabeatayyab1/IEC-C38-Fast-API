@@ -13,7 +13,8 @@ engine = create_engine(
         "postgresql://", "postgresql+psycopg2://"
     ).replace(
         "postgresql+psycopg://", "postgresql+psycopg2://"
-    )
+    ),
+    pool_pre_ping=True
 )
 
 SessionLocal = sessionmaker(

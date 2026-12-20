@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from db import engine, SessionLocal, Base
 from models import Event, Registration
 from schemas import EventCreate, EventResponse
-from services import create_event
+from services import create_event, get_events
 
 
 Base.metadata.create_all(bind=engine)
@@ -36,3 +36,14 @@ def create_new_event(
     db: Session = Depends(get_db)
 ):
     return create_event(db, event)
+
+
+
+@app.get(
+    "/events",
+    response_model=list[EventResponse]
+)
+def read_all_events(
+    db: Session = Depends(get_db)
+):
+    return get_events(db)
