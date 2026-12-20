@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from db import engine, SessionLocal, Base
 from models import Event, Registration
 from schemas import EventCreate, EventUpdate, EventResponse
-from services import create_event, get_events, get_event, update_event
+from services import create_event, get_events, get_event, update_event, delete_event
 
 
 Base.metadata.create_all(bind=engine)
@@ -88,3 +88,23 @@ def update_existing_event(
         )
 
     return db_event
+
+
+
+@app.delete(
+    "/events/{event_id}",
+    status_code=status.HTTP_204_NO_CONTENT
+)
+def delete_existing_event(
+    event_id: int,
+    db: Session = Depends(get_db)
+):
+    db_event = delete_event(db, event_id)
+
+    if db_event is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Event not found"
+        )
+
+    return None
